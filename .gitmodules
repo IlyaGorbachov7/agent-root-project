@@ -6,7 +6,3 @@
 	path = docs
 	url = git@github.com:IlyaGorbachov7/docs.git
 	branch = master
-[submodule "openspec"]
-	path = openspec
-	url = git@github.com:IlyaGorbachov7/openspec.git
-	branch = master
