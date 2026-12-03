@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(d *)",
+      "Bash(@echo *)",
+      "Bash(echo *)"
+    ]
+  },
+  "$version": 4
+}

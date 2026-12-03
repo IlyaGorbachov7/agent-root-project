@@ -1,7 +1,10 @@
 ---
-description: Java documentation comments — Javadoc, OpenAPI annotations, and inline comments
-globs: **/*.java
-alwaysApply: false
+name: java-comments
+description: >-
+  Java documentation comments standard — Javadoc, OpenAPI annotations, and
+  inline comments. Applies whenever creating or editing any *.java file.
+paths:
+  - '**/*.java'
 ---
 
 # Java comments
@@ -72,7 +75,7 @@ After changing a class, method, or field, re-read the comments on the types you 
 
 ## Inline comments
 
-If a method’s logic is hard to follow, add short `//` comments at the non-obvious steps. Do not restate what the code already says.
+If a method's logic is hard to follow, add short `//` comments at the non-obvious steps. Do not restate what the code already says.
 
 ```java
 // Retry only transient timeouts; a 4xx is a permanent client error.

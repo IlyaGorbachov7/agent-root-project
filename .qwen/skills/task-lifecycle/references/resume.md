@@ -4,7 +4,7 @@ Read this file when creating/updating state, resuming after a break, or finishin
 
 ## State path
 
-Default: `.cursor/task-lifecycle-state.json` at workspace root.  
+Default: `.qwen/task-lifecycle-state.json` at workspace root.
 Override with overlay `state_file` if set.
 
 ## Schema

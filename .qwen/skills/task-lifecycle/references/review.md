@@ -19,29 +19,22 @@ Rules:
 
 **Gaps** = any `partial` / `missing` **or** out-of-scope edits.
 
-## 3b. Bugbot
+## 3b. Code review pass
 
-Follow the `review-bugbot` skill shape. Defaults for lifecycle:
+Use the bundled **`review`** skill (invoke via the Skill tool, `skill: "review"`) — it is Qwen Code's equivalent of the Cursor `bugbot` pass: it reviews changed code for correctness, security, quality, and performance, and launches its own review subagents. Do not duplicate its searches in the parent context.
 
-- `subagent_type: "bugbot"`
-- `run_in_background: false`
-- `description: "Bugbot"`
-- Do **not** compute the diff yourself before launch
-- One launch per affected git root with a non-empty configured diff
-- Use `bugbot.diff` from effective config (default: `uncommitted changes`)
+Defaults for lifecycle:
 
-Prompt per root:
+- Review target: the **configured diff** of each affected git root (`review.diff`, default: the working tree's uncommitted changes — plain `/review` with no PR number reviews the local diff)
+- One pass per affected git root (multi-root workspaces like this one: `projects/<name>/` are separate git repositories — review each root that has changes, from that root's directory)
+- Do **not** compute or narrow the diff yourself before launch
+- Effort: default for the changes' size; raise with `--effort high` only for large or risky diffs
 
-```text
-Full Repository Path: <absolute path>
-Diff: uncommitted changes
-```
-
-If overlay sets `branch changes`, use that Diff value instead.
+If the overlay sets `branch changes`, review the branch diff instead.
 
 Empty uncommitted diff on a root → skip that root; say so once. Do not silently switch to `branch changes`.
 
-After the subagent finishes, summarize findings as:
+After the review finishes, collect its findings into:
 
 | Severity | Location (file:line) | Finding |
 |----------|----------------------|---------|
@@ -53,21 +46,15 @@ Sort by severity (highest first).
 
 Only if `security.enabled: true` or the user explicitly asked in this run.
 
-- `subagent_type: "security-review"`
-- `run_in_background: false`
-- `description: "Security Review"`
-- Same Diff policy as Bugbot
-
-```text
-Full Repository Path: <absolute path>
-Diff: uncommitted changes
-```
+- Add a dedicated security focus to the review pass (the bundled `review` skill covers security among its checks; for an explicit extra pass, pass a focus instruction, e.g. `/review` with security as the stated focus)
+- Same diff policy as 3b
+- Findings go to the same severity table, marked `Security`
 
 ## 3d. Verdict
 
 | Result | Condition |
 |--------|-----------|
-| **FAIL** | Gaps **or** any Bugbot Critical/High **or** (if Security on) any Security Critical/High |
+| **FAIL** | Gaps **or** any review Critical/High **or** (if Security on) any Security Critical/High |
 | **PASS** | No gaps and no Critical/High. Medium/Low listed in summary only |
 
 Do not treat Medium/Low as FAIL.
@@ -84,7 +71,7 @@ Do not treat Medium/Low as FAIL.
 
 Gaps: none | <list>
 
-## Bugbot
+## Code review
 | Severity | Location (file:line) | Finding |
 |----------|----------------------|---------|
 | … | … | … |
@@ -92,7 +79,7 @@ Gaps: none | <list>
 (or: skipped — no uncommitted changes / disabled)
 
 ## Security
-skipped | table same as Bugbot
+skipped | table same as Code review
 
 ## Verdict
 PASS | FAIL — <one-line reason>

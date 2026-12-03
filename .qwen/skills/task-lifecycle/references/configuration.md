@@ -21,28 +21,25 @@ Later wins for **config flags only**. Overlay / chat cannot:
 |------|---------|
 | `git_roots` | single root = workspace / discovered git root |
 | `build_commands` | from `AGENTS.md` / README; else skip with a note |
-| `bugbot.enabled` | `true` |
-| `bugbot.diff` | `uncommitted changes` |
+| `review.enabled` | `true` |
+| `review.diff` | `uncommitted changes` |
 | `security.enabled` | `false` |
 | `max_fix_cycles` | `2` |
-| `state_file` | `.cursor/task-lifecycle-state.json` (workspace root) |
+| `state_file` | `.qwen/task-lifecycle-state.json` (workspace root) |
 | `response_language` | user's language |
 | `auto_commit` | `false` (always; never enable via overlay) |
 | `clarify.enabled` | `true` |
 | `clarify.max_questions` | `8` (clamp to 5–10) |
 | `clarify.batch_size` | `3` (clamp to 1–3) |
 
-If `bugbot.diff` is `uncommitted changes` and the working tree is clean: report once and **do not** fall back to `branch changes` unless the user or overlay requests it.
+If `review.diff` is `uncommitted changes` and the working tree is clean: report once and **do not** fall back to `branch changes` unless the user or overlay requests it.
 
 ## Overlay discovery (Phase 1 / Boot)
 
 Check in order; **later wins** when keys overlap:
 
-1. `.cursor/skills/task-lifecycle/SKILL.md` (project skill)
-2. `.cursor/rules/task-lifecycle.mdc`
-3. Workspace / repo `AGENTS.md` sections about `/task-lifecycle`
-
-Also accept a YAML/JSON block inside those files matching the schema below.
+1. `AGENTS.md` / `QWEN.md` sections about `/task-lifecycle` (workspace root and affected project roots)
+2. A YAML/JSON block inside those files matching the schema below
 
 ## Overlay schema
 
@@ -52,13 +49,13 @@ task-lifecycle:
     - .
   build_commands:
     - npm test
-  bugbot:
+  review:
     enabled: true
     diff: uncommitted changes   # or: branch changes
   security:
     enabled: false
   max_fix_cycles: 2
-  state_file: .cursor/task-lifecycle-state.json
+  state_file: .qwen/task-lifecycle-state.json
   response_language: ru         # optional; omit to follow user language
   auto_commit: false            # must stay false
   clarify:
@@ -72,7 +69,7 @@ Minimal overlay example (only overrides):
 ```yaml
 task-lifecycle:
   build_commands:
-    - pnpm --filter api test
+    - mvn -pl api test
   security:
     enabled: true
   clarify:
@@ -82,7 +79,7 @@ task-lifecycle:
 ## Multi-root
 
 - If `git_roots` lists several paths, treat each as a separate review target.
-- Run Bugbot (and Security if enabled) **per root that has** a matching non-empty diff for the configured Diff mode.
+- Run the review pass (and security focus if enabled) **per root that has** a matching non-empty diff for the configured Diff mode.
 - Roots with no relevant changes → skip (note in Review summary).
 - Implementer still scopes edits to the plan's target packages/paths.
 
@@ -93,7 +90,7 @@ Before Phase 1 handoff (or on resume), hold in working memory:
 ```text
 git_roots: ...
 build_commands: ...
-bugbot.enabled / bugbot.diff: ...
+review.enabled / review.diff: ...
 security.enabled: ...
 max_fix_cycles: ...
 state_file: ...
