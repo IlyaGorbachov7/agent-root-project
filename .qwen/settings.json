@@ -3,7 +3,10 @@
     "allow": [
       "Bash(d *)",
       "Bash(@echo *)",
-      "Bash(echo *)"
+      "Bash(echo *)",
+      "Bash(dir *)",
+      "Bash(cd *)",
+      "Bash(find *)"
     ]
   },
   "$version": 4
